@@ -1,0 +1,1 @@
+ALTER TABLE `todos` ADD `test` text DEFAULT 'test' NOT NULL;

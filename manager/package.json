@@ -1,0 +1,17 @@
+{
+  "name": "manager",
+  "version": "1.0.0",
+  "description": "",
+  "main": "manager.js",
+  "scripts": {
+    "start": "node manager.js dev",
+    "start:dev": "node manager.js dev",
+    "start:staging": "node manager.js staging",
+    "start:production": "node manager.js production",
+    "test": "node --check manager.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs"
+}

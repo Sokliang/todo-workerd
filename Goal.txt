@@ -1,0 +1,150 @@
+# Workerd Todo Platform — Learning Roadmap
+
+## Project goal
+
+Build a challenging, practical Todo application using standalone **workerd**, learning as many workerd features as possible.
+
+Focus on:
+- Real application architecture.
+- Database design and maintenance.
+- Development, testing and deployment.
+- Schema migrations and version updates.
+- Understanding what happens to existing data when code changes.
+
+Keep the frontend simple. Functionality and infrastructure are the priority.
+
+## Current technology
+
+- Standalone workerd + Wrangler
+- Hono API
+- TypeScript
+- Drizzle ORM
+- SQLite
+- Durable Objects
+- WebSockets
+- HTML, CSS and JavaScript frontend
+
+## Current implementation
+
+Already working:
+- User registration and login.
+- Password hashing with PBKDF2.
+- Session cookies.
+- UserDirectory Durable Object.
+- TodoRoom Durable Object.
+- SQLite storage in Durable Objects.
+- Drizzle migrations.
+- Todo CRUD.
+- WebSocket real-time synchronization.
+- Frontend authentication and Todo interface.
+
+Current architecture:
+- UserDirectory stores users and sessions.
+- TodoRoom currently uses one SQLite database per user.
+- Hono authenticates users and routes them using `TODO_ROOM.getByName(user.id)`.
+
+## Immediate next steps
+
+### 1. User limit per SQLite database — NEXT TASK
+
+Change the current one-user-per-database architecture to support multiple users sharing a SQLite database.
+
+Initial experiment:
+- Start with a limit of 2–3 users per SQLite database.
+- Eventually experiment with a larger capacity, such as 500 users.
+- Automatically assign users to a database/shard.
+- Store the user-to-database mapping in UserDirectory.
+- Ensure users can only access their own todos.
+- Create new database instances automatically when a shard reaches its limit.
+
+Understand how database routing and ownership work.
+
+### 2. Test attribute/column migrations
+
+- Add a new attribute to the Todo schema (for example, `priority`).
+- Generate a Drizzle migration.
+- Run it in development.
+- Verify existing records remain intact.
+- Test new records using the new attribute.
+- Deploy the updated application.
+- Verify how existing databases receive the migration.
+- Verify newly created databases start with the latest schema.
+
+### 3. Development and production environments
+
+- Separate development and production configurations.
+- Separate local and production persistence.
+- Configure bindings, variables and secrets.
+- Understand Wrangler environments.
+- Avoid accidentally modifying production databases while developing.
+
+### 4. Database maintenance
+
+Experiment with:
+- Multiple schema versions.
+- Adding/removing columns and tables.
+- Migration failures.
+- Backup and restore.
+- Rollback strategies.
+- Existing databases versus newly created databases.
+- What happens when application code and database schemas have different versions.
+
+### 5. Database routing and lifecycle
+
+- Database/shard allocation.
+- User-to-database mapping.
+- Database creation on demand.
+- Capacity management.
+- Database maintenance and migration across multiple shards.
+
+## Additional workerd features to explore
+
+| Feature | Experiment |
+|---|---|
+| Workers | Hono API and routing |
+| Durable Objects | Stateful actors and SQLite |
+| KV | Key-value storage and caching |
+| Queues | Background task processing | not yet
+| D1 | Separate SQL database |
+| R2 | Object storage and backups |
+
+| Workflows | Multi-step background operations |
+| Cron Triggers | Scheduled maintenance |
+| Static assets | Serve frontend files |
+| Cache API | Response caching |
+| Secrets Store | Read-only secrets |
+| Rate limits | Request counters |
+
+| Dynamic Workers | Runtime-loaded Workers |
+| Python Workers | Python execution |
+
+Some features are experimental in our workerd environment. Verify actual support before implementing each one.
+
+## Final deployment exercise
+
+Deploy a complete application and simulate real maintenance:
+
+1. Deploy version 1.
+2. Create multiple users and todos.
+3. Update the application code.
+4. Change the database schema.
+5. Generate and apply migrations.
+6. Deploy version 2.
+7. Verify existing users and databases.
+8. Test newly created databases.
+9. Simulate migration or deployment failure.
+10. Practice recovery and backup restoration.
+
+## How we should work
+
+- Continue from the existing project; don't rebuild it.
+- Work step by step.
+- Keep explanations short for things already understood.
+- Explain new concepts properly.
+- Give exact file paths, code and commands.
+- Test each step before moving forward.
+- Prioritize functionality and infrastructure over UI.
+- Don't add unnecessary production features or security work unrelated to the current goal.
+- Don't update Markdown documentation unless explicitly requested.
+
+**Immediate next task: Design and implement the user limit per SQLite database, starting with 2–3 users per database.**

@@ -1,0 +1,212 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "todo-platform-dev",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-10",
+  "observability": {
+    "enabled": true
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": [
+        "TodoRoom"
+      ]
+    },
+    {
+      "tag": "v2",
+      "new_sqlite_classes": [
+        "UserDirectory"
+      ]
+    },
+    {
+      "tag": "v3",
+      "new_sqlite_classes": [
+        "UserShard"
+      ]
+    },
+    {
+      "tag": "v4",
+      "new_sqlite_classes": [
+        "UserDatabase"
+      ]
+    },
+    {
+      "tag": "v5",
+      "deleted_classes": [
+        "TodoRoom"
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "type": "Text",
+      "globs": [
+        "**/*.sql"
+      ],
+      "fallthrough": true
+    }
+  ],
+  "env": {
+    "dev": {
+      "name": "todo-platform-dev",
+      "vars": {
+        "APP_ENV": "development",
+        "ALLOWED_ORIGINS": "http://localhost:5500,http://192.168.10.203:5500"
+      },
+      "durable_objects": {
+        "bindings": [
+          {
+            "name": "USER_DIRECTORY",
+            "class_name": "UserDirectory"
+          },
+          {
+            "name": "USER_SHARD",
+            "class_name": "UserShard"
+          },
+          {
+            "name": "USER_DATABASE",
+            "class_name": "UserDatabase"
+          }
+        ]
+      },
+      "kv_namespaces": [
+        {
+          "binding": "APP_KV",
+          "id": "replace-with-development-kv-id"
+        }
+      ],
+      "r2_buckets": [
+        {
+          "binding": "APP_BUCKET",
+          "bucket_name": "replace-with-development-r2-bucket"
+        }
+      ],
+      "queues": {
+        "producers": [
+          {
+            "queue": "replace-with-development-queue",
+            "binding": "TODO_QUEUE"
+          }
+        ],
+        "consumers": [
+          {
+            "queue": "replace-with-development-queue",
+            "max_batch_size": 1,
+            "max_batch_timeout": 1
+          }
+        ]
+      }
+    },
+    "staging": {
+      "name": "todo-platform-staging",
+      "vars": {
+        "APP_ENV": "staging",
+        "ALLOWED_ORIGINS": "https://replace-with-staging-frontend.example"
+      },
+      "triggers": {
+        "crons": [
+          "* * * * *"
+        ]
+      },
+      "durable_objects": {
+        "bindings": [
+          {
+            "name": "USER_DIRECTORY",
+            "class_name": "UserDirectory"
+          },
+          {
+            "name": "USER_SHARD",
+            "class_name": "UserShard"
+          },
+          {
+            "name": "USER_DATABASE",
+            "class_name": "UserDatabase"
+          }
+        ]
+      },
+      "kv_namespaces": [
+        {
+          "binding": "APP_KV",
+          "id": "replace-with-staging-kv-id"
+        }
+      ],
+      "r2_buckets": [
+        {
+          "binding": "APP_BUCKET",
+          "bucket_name": "replace-with-staging-r2-bucket"
+        }
+      ],
+      "queues": {
+        "producers": [
+          {
+            "queue": "replace-with-staging-queue",
+            "binding": "TODO_QUEUE"
+          }
+        ],
+        "consumers": [
+          {
+            "queue": "replace-with-staging-queue",
+            "max_batch_size": 1,
+            "max_batch_timeout": 1
+          }
+        ]
+      }
+    },
+    "production": {
+      "name": "todo-platform-production",
+      "vars": {
+        "APP_ENV": "production",
+        "ALLOWED_ORIGINS": "https://replace-with-production-frontend.example"
+      },
+      "triggers": {
+        "crons": [
+          "* * * * *"
+        ]
+      },
+      "durable_objects": {
+        "bindings": [
+          {
+            "name": "USER_DIRECTORY",
+            "class_name": "UserDirectory"
+          },
+          {
+            "name": "USER_SHARD",
+            "class_name": "UserShard"
+          },
+          {
+            "name": "USER_DATABASE",
+            "class_name": "UserDatabase"
+          }
+        ]
+      },
+      "kv_namespaces": [
+        {
+          "binding": "APP_KV",
+          "id": "todo-app-kv"
+        }
+      ],
+      "r2_buckets": [
+        {
+          "binding": "APP_BUCKET",
+          "bucket_name": "todo-test-bucket"
+        }
+      ],
+      "queues": {
+        "producers": [
+          {
+            "queue": "todo-background-jobs",
+            "binding": "TODO_QUEUE"
+          }
+        ],
+        "consumers": [
+          {
+            "queue": "todo-background-jobs",
+            "max_batch_size": 1,
+            "max_batch_timeout": 1
+          }
+        ]
+      }
+    }
+  }
+}

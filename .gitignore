@@ -1,0 +1,29 @@
+# Dependencies
+**/node_modules/
+
+# Wrangler state and generated dry runs
+**/.wrangler/
+**/.wrangler-dry-run/
+
+# Local databases and storage
+**/*.db
+**/*.db-shm
+**/*.db-wal
+**/*.sqlite
+**/*.sqlite3
+
+# Build output
+**/dist/
+**/build/
+
+# Local secrets and environment files
+**/.dev.vars
+**/.dev.vars.*
+!**/.dev.vars.example
+**/.env
+**/.env.*
+!**/.env.example
+
+# Logs
+**/logs/*.log
+**/*.log

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Todo Room</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="config.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+
+<body>
+  <main class="container">
+    <section id="auth-section">
+      <h2>Welcome to Todo Room</h2>
+
+      <form id="login-form">
+        <h3>Login</h3>
+        <input id="login-email" type="email" placeholder="Email" required>
+        <input id="login-password" type="password" placeholder="Password" required>
+        <button type="submit">Login</button>
+      </form>
+
+      <hr>
+
+      <form id="register-form">
+        <h3>Create account</h3>
+        <input id="register-email" type="email" placeholder="Email" required>
+        <input id="register-password" type="password" placeholder="Password (minimum 8 characters)" minlength="8"
+          required>
+        <button type="submit">Register</button>
+      </form>
+    </section>
+
+    <section id="app-section" hidden>
+      <div class="account">
+        <span id="user-email"></span>
+        <button id="logout-button" type="button">Logout</button>
+      </div>
+
+      <header>
+        <div>
+          <h1>Todo Room</h1>
+          <p>Simple tasks, synchronized in real time.</p>
+        </div>
+        <div id="connection" class="connection disconnected">
+          <span></span>
+          Disconnected
+        </div>
+      </header>
+
+      <form id="todo-form">
+        <input id="todo-input" type="text" placeholder="What needs to be done?" maxlength="200" required>
+        <button type="submit">Add task</button>
+      </form>
+
+      <section class="todo-section">
+        <div class="section-heading">
+          <h2>Your tasks</h2>
+          <span id="todo-count">0 tasks</span>
+        </div>
+        <ul id="todo-list"></ul>
+        <p id="empty-state">No tasks yet. Add your first one!</p>
+      </section>
+    </section>
+  </main>
+</body>
+
+</html>
