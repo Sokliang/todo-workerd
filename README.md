@@ -75,8 +75,16 @@ cd C:\Users\ASUS\Desktop\AR\Work\todo-clean\frontend
 npx http-server -p 5500
 ```
 
-`frontend/config.js` currently targets the local Worker at
-`http://localhost:8787`.
+`frontend/config.js` uses the frontend hostname for API and WebSocket
+connections:
+
+- Development: `http://192.168.10.203:8787`
+- Staging simulation: `http://192.168.10.203:8788`
+- Production simulation: `http://192.168.10.203:8789`
+
+Use `http://192.168.10.203:5500/?env=staging` for the staging simulation,
+and `http://192.168.10.203:5500/?env=production` for the production
+simulation.
 
 Local staging and production simulations use separate persisted state:
 
@@ -195,8 +203,9 @@ Expected flow:
 5. Merge approved changes into `main`.
 6. Deploy production with explicit approval.
 
-The project currently has no Git repository. Do not initialize it or create a
-first commit without permission.
+The repository is connected to `origin` at
+`https://github.com/Sokliang/todo-workerd.git`. Branch creation and pushes
+should follow [DEPLOYMENT_WORKFLOW.md](DEPLOYMENT_WORKFLOW.md).
 
 ## Avoiding Production Changes
 

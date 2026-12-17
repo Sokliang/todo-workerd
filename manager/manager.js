@@ -4,6 +4,11 @@ const path = require("path");
 
 const ROOT = path.resolve(__dirname, "..");
 const environment = process.argv[2] ?? "dev";
+const environmentPorts = {
+  dev: 8787,
+  staging: 8788,
+  production: 8789,
+};
 
 if (!["dev", "staging", "production"].includes(environment)) {
   console.error(
@@ -28,7 +33,7 @@ const apps = [
       "dev",
       "--env", environment,
       "--ip", "*",
-      "--port", "8787",
+      "--port", String(environmentPorts[environment]),
       "--persist-to", `.wrangler/state/${environment}`,
     ],
   },
@@ -43,7 +48,7 @@ const apps = [
       "bin",
       "http-server"
     ),
-    args: ["-p", "5500"],
+    args: ["-p", "5500", "-a", "0.0.0.0"],
   },
 ];
 

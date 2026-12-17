@@ -8,6 +8,7 @@
 **/.dev.vars
 **/.dev.vars.*
 !**/.dev.vars.example
+!**/.dev.vars.*.example
 
 # Environment files
 **/.env
@@ -16,6 +17,3 @@
 
 # Build output
 **/dist/
-
-.dev.vars*
-.env*

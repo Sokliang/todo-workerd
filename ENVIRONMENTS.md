@@ -21,6 +21,12 @@ The Worker configuration has three explicit environments:
 Before a remote development deployment, create a separate KV namespace, R2
 bucket, and Queue and replace the placeholders.
 
+The local CORS value is:
+
+```text
+http://localhost:5500,http://192.168.10.203:5500
+```
+
 ## Staging
 
 - Purpose: completed-feature release testing.
@@ -32,6 +38,13 @@ bucket, and Queue and replace the placeholders.
 - Durable Object storage is isolated by the `todo-platform-staging` Worker.
 
 Staging must never share mutable data with production.
+
+For a remote staging frontend, replace the CORS placeholder with the exact
+HTTPS frontend origin, for example:
+
+```text
+https://staging.todo.example.com
+```
 
 ## Production
 
@@ -47,6 +60,17 @@ Staging must never share mutable data with production.
 Verify the existing production resource IDs and names in the Cloudflare
 dashboard before deploying. Do not assume that `todo-app-kv` or
 `todo-test-bucket` is a production resource without verification.
+
+For a remote production frontend, replace the CORS placeholder with the exact
+HTTPS frontend origin, for example:
+
+```text
+https://todo.example.com
+```
+
+`ALLOWED_ORIGINS` is a browser CORS allow-list. It is not the Worker URL and
+does not make a URL HTTPS. Local HTTP origins are appropriate only for local
+development. Remote frontend origins should use HTTPS.
 
 ## Manual Setup Required
 
@@ -91,6 +115,15 @@ Local Wrangler development does not deploy or modify remote resources.
 No application secret is currently used by the source code. Keep secrets in
 ignored `.dev.vars` files for local development and use Cloudflare secrets for
 remote environments. Never put real secrets in source control.
+
+Local environment files are:
+
+- `.dev.vars` for development.
+- `.dev.vars.staging` for staging simulation.
+- `.dev.vars.production` for production simulation.
+
+The `.example` files are templates. The actual `.dev.vars*` files are ignored
+by Git. They are used only by local Wrangler commands.
 
 ## Safe Deployment Sequence
 
