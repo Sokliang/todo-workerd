@@ -1,0 +1,80 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "todo-platform-production",
+  "main": "../app/worker.js",
+  "compatibility_date": "2026-12-08",
+  "no_bundle": true,
+  "vars": {
+    "APP_ENV": "production",
+    "ALLOWED_ORIGINS": "http://localhost:8787,http://127.0.0.1:8787"
+  },
+  "exports": {
+    "UserDirectory": {
+      "type": "durable-object",
+      "storage": "sqlite"
+    },
+    "UserShard": {
+      "type": "durable-object",
+      "storage": "sqlite"
+    },
+    "UserDatabase": {
+      "type": "durable-object",
+      "storage": "sqlite"
+    }
+  },
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "USER_DIRECTORY",
+        "class_name": "UserDirectory"
+      },
+      {
+        "name": "USER_SHARD",
+        "class_name": "UserShard"
+      },
+      {
+        "name": "USER_DATABASE",
+        "class_name": "UserDatabase"
+      }
+    ]
+  },
+  "kv_namespaces": [
+    {
+      "binding": "APP_KV",
+      "id": "todo-app-kv"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "APP_BUCKET",
+      "bucket_name": "todo-test-bucket"
+    }
+  ],
+  "queues": {
+    "producers": [
+      {
+        "queue": "todo-background-jobs",
+        "binding": "TODO_QUEUE"
+      }
+    ],
+    "consumers": [
+      {
+        "queue": "todo-background-jobs",
+        "max_batch_size": 1,
+        "max_batch_timeout": 1
+      }
+    ]
+  },
+  "triggers": {
+    "crons": [
+      "* * * * *"
+    ]
+  },
+  "assets": {
+    "directory": "../app/frontend",
+    "run_worker_first": [
+      "/api/*",
+      "/ws"
+    ]
+  }
+}

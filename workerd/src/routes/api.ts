@@ -16,6 +16,7 @@ export function registerApiRoutes(app: App): void {
     return context.json({
       success: true,
       message: "API is healthy",
+      environment: context.env.APP_ENV,
     });
   });
 

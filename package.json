@@ -1,0 +1,9 @@
+{
+  "name": "todo-platform",
+  "private": true,
+  "scripts": {
+    "build": "node scripts/build-production.js",
+    "typecheck": "npm --prefix workerd run typecheck",
+    "test": "npm --prefix manager run test"
+  }
+}

@@ -96,3 +96,11 @@ See [DEPLOYMENT_BEGINNER_GUIDE.md](DEPLOYMENT_BEGINNER_GUIDE.md) for
 beginner explanations and [DEPLOYMENT_WORKFLOW.md](DEPLOYMENT_WORKFLOW.md)
 for the release checklist. For a hands-on small change exercise, read
 [SMALL_CHANGE_RELEASE_GUIDE.md](SMALL_CHANGE_RELEASE_GUIDE.md).
+
+## Production Build and Update Tests
+
+For beginner instructions for creating the production package, read
+[How to Build Todo Platform](../how%20to%20run%20build/README.md).
+
+For a safe test of a small update using a separate test installation, read
+[Test a Small Update Safely](../how%20to%20run%20build/TEST_SMALL_UPDATE.md).
