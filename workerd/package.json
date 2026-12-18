@@ -4,9 +4,9 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "dev": "wrangler dev --env dev --persist-to .wrangler/state/dev",
-    "dev:staging": "wrangler dev --env staging --persist-to .wrangler/state/staging",
-    "dev:production": "wrangler dev --env production --persist-to .wrangler/state/production",
+    "dev": "wrangler dev --env dev --ip * --port 8787 --persist-to .wrangler/state/dev",
+    "dev:staging": "wrangler dev --env staging --ip * --port 8788 --persist-to .wrangler/state/staging",
+    "dev:production": "wrangler dev --env production --ip * --port 8789 --persist-to .wrangler/state/production",
     "typegen": "wrangler types --env-interface CloudflareBindings --env dev",
     "typecheck": "npm run typegen && tsc --noEmit",
     "lint": "tsc --noEmit",

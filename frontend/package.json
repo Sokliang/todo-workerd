@@ -1,4 +1,8 @@
 {
+  "scripts": {
+    "dev": "http-server -p 5500 -a 0.0.0.0",
+    "dev:lan": "http-server -p 5500 -a 0.0.0.0"
+  },
   "devDependencies": {
     "http-server": "^14.1.1"
   }
