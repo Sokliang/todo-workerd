@@ -31,7 +31,33 @@ async function bundleWorker() {
   });
 }
 
-function copyProductionFiles() {
+async function buildFrontend() {
+  const esbuild = require(path.join(WORKERD, "node_modules", "esbuild"));
+
+  fs.mkdirSync(FRONTEND, { recursive: true });
+
+  await esbuild.build({
+    entryPoints: [path.join(ROOT, "frontend", "app.js")],
+    outfile: path.join(FRONTEND, "app.js"),
+    bundle: true,
+    minify: true,
+    format: "iife",
+    platform: "browser",
+    target: "es2020",
+    legalComments: "none",
+  });
+
+  await esbuild.build({
+    entryPoints: [path.join(ROOT, "frontend", "style.css")],
+    outfile: path.join(FRONTEND, "style.css"),
+    bundle: true,
+    minify: true,
+    legalComments: "none",
+  });
+}
+
+async function copyProductionFiles() {
+  const esbuild = require(path.join(WORKERD, "node_modules", "esbuild"));
   const runtime = path.join(
     WORKERD,
     "node_modules",
@@ -44,8 +70,6 @@ function copyProductionFiles() {
   ensureFile(runtime);
   ensureFile(path.join(WORKERD, "wrangler.production.jsonc"));
   ensureFile(path.join(ROOT, "frontend", "index.html"));
-  ensureFile(path.join(ROOT, "frontend", "app.js"));
-  ensureFile(path.join(ROOT, "frontend", "style.css"));
 
   fs.copyFileSync(runtime, path.join(APP, "workerd.exe"));
   fs.copyFileSync(
@@ -90,27 +114,23 @@ function copyProductionFiles() {
     path.join(ROOT, "frontend", "index.html"),
     path.join(FRONTEND, "index.html"),
   );
-  fs.copyFileSync(
-    path.join(ROOT, "frontend", "app.js"),
-    path.join(FRONTEND, "app.js"),
-  );
-  fs.copyFileSync(
-    path.join(ROOT, "frontend", "style.css"),
-    path.join(FRONTEND, "style.css"),
-  );
+
+  const configSource = [
+    "const apiBaseUrl = window.location.origin;",
+    "window.TODO_PLATFORM_CONFIG = {",
+    "  API_BASE_URL: apiBaseUrl,",
+    "  WS_BASE_URL: apiBaseUrl.replace(/^http/, \"ws\"),",
+    "};",
+  ].join("\n");
+  const configResult = await esbuild.transform(configSource, {
+    minify: true,
+    format: "iife",
+    target: "es2020",
+  });
 
   fs.writeFileSync(
     path.join(FRONTEND, "config.js"),
-    [
-      "(function () {",
-      "  const apiBaseUrl = window.location.origin;",
-      "  window.TODO_PLATFORM_CONFIG = {",
-      "    API_BASE_URL: apiBaseUrl,",
-      "    WS_BASE_URL: apiBaseUrl.replace(/^http/, \"ws\"),",
-      "  };",
-      "}());",
-      "",
-    ].join("\n"),
+    configResult.code,
   );
 }
 
@@ -166,7 +186,8 @@ async function main() {
   fs.mkdirSync(APP, { recursive: true });
 
   await bundleWorker();
-  copyProductionFiles();
+  await buildFrontend();
+  await copyProductionFiles();
   writeInstallationFiles();
 
   console.log(`Production package created at ${DIST}`);

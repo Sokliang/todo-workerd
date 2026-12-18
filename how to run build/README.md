@@ -15,7 +15,7 @@ dist\TodoPlatform\
 The build:
 
 - Creates a minified `app\worker.js` backend file.
-- Copies the frontend files to `app\frontend\`.
+- Minifies the frontend JavaScript and CSS into `app\frontend\`.
 - Copies the Windows Workerd runtime to `app\workerd.exe`.
 - Copies the production startup, stop, backup, update, and autostart scripts.
 - Creates the `data`, `config`, `logs`, `backups`, and `previous-app` folders.
