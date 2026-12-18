@@ -1,4 +1,4 @@
-# Small Change Release Guide: Develop -> Staging -> Production
+# Small Change Release Guide: Local Develop -> Staging -> Production
 
 This guide uses a small change in `workerd` as a practice exercise.
 
@@ -12,33 +12,44 @@ The example adds the current environment name to the health endpoint:
 }
 ```
 
-The purpose is to prove that the same source change moves through:
+The exercise tests the same source change in three local environments:
 
-```text
-feature branch -> develop -> staging -> main -> production
+| Stage | Git branch | Wrangler environment | Local port |
+| --- | --- | --- | --- |
+| Development | `feature/*` or `develop` | `dev` | 8787 |
+| Staging | `staging` | `staging` | 8788 |
+| Production simulation | `main` | `production` | 8789 |
+
+This guide does not deploy to Cloudflare.
+
+Do not run:
+
+```powershell
+npm run deploy:staging
+npm run deploy:production
 ```
 
-No production data is copied into development or staging.
+The purpose of this exercise is to learn the Git branch flow and test all three
+local Wrangler environments.
 
 ## Before Starting
 
-Current project branches:
+The project currently has:
 
-- `main`: production-ready code
-- `develop`: active development
-- `staging`: release testing
+- `main`: production branch
+- `develop`: active development branch
+- `staging`: release-testing branch
 
-Check the current branch and pending changes:
+Check your current state:
 
 ```powershell
 git status
 git branch --all
 ```
 
-If there are existing uncommitted changes that belong to another task, do not
-discard them. Commit them separately or save them with `git stash`.
+Do not discard existing uncommitted work.
 
-The commands below assume that the project root is:
+The commands below assume the project root is:
 
 ```text
 C:\Users\ASUS\Desktop\AR\Work\todo-clean
@@ -59,9 +70,9 @@ You should now be on `develop`.
 git switch -c feature/health-environment
 ```
 
-This creates a separate branch for the small change.
+The feature branch contains the change without affecting `develop`.
 
-## Step 3: Make the Small Worker Change
+## Step 3: Make a Small Worker Change
 
 Open:
 
@@ -69,7 +80,7 @@ Open:
 workerd/src/routes/api.ts
 ```
 
-Find the `/api/health` route:
+Find:
 
 ```ts
 app.get("/api/health", (context) => {
@@ -80,7 +91,7 @@ app.get("/api/health", (context) => {
 });
 ```
 
-Add the environment:
+Change it to:
 
 ```ts
 app.get("/api/health", (context) => {
@@ -92,7 +103,7 @@ app.get("/api/health", (context) => {
 });
 ```
 
-This is a small change that can be tested in every environment.
+This change does not require a database migration.
 
 ## Step 4: Run the Development Worker
 
@@ -103,15 +114,15 @@ cd workerd
 npm run dev
 ```
 
-The development Worker listens on:
+This starts a local development Worker on:
 
 ```text
 http://192.168.10.203:8787
 ```
 
-The command does not deploy to Cloudflare.
+It does not deploy to Cloudflare.
 
-## Step 5: Test the Change Locally
+## Step 5: Test Development Locally
 
 In another PowerShell window:
 
@@ -129,15 +140,9 @@ Expected response:
 }
 ```
 
-The important result is:
-
-```text
-"environment": "development"
-```
-
 If the response is wrong, edit the code and retry.
 
-## Step 6: Run the Development Checks
+## Step 6: Run Development Checks
 
 From `workerd/`:
 
@@ -147,16 +152,9 @@ npm run lint
 npm run test
 ```
 
-The current test command has zero tests, so it reports no test failures.
+The current test command has zero tests.
 
-Run a development configuration dry-run:
-
-```powershell
-npx wrangler deploy --dry-run --env dev
-```
-
-Do not run `npm run deploy:dev` unless you intentionally want a remote
-development deployment.
+Do not run a deploy command in this exercise.
 
 ## Step 7: Commit and Push the Feature
 
@@ -167,7 +165,7 @@ git status
 git diff
 ```
 
-Commit only the intended files:
+Commit only the intended file:
 
 ```powershell
 git add workerd/src/routes/api.ts
@@ -190,11 +188,9 @@ git switch develop
 git pull --ff-only origin develop
 ```
 
-The health change should now be on `develop`.
+The feature should now be on `develop`.
 
-## Step 9: Test the Same Change in Local Staging
-
-This first staging test is only a local simulation.
+## Step 9: Test the Change in Local Staging
 
 From `workerd/`:
 
@@ -202,11 +198,13 @@ From `workerd/`:
 npm run dev:staging
 ```
 
-The local staging Worker listens on:
+This starts a local staging simulation on:
 
 ```text
 http://192.168.10.203:8788
 ```
+
+It uses separate local staging state.
 
 Test it:
 
@@ -230,10 +228,7 @@ The important result is:
 "environment": "staging"
 ```
 
-This proves the change works with the staging Wrangler environment and separate
-local staging state.
-
-To test through the frontend:
+For a frontend test:
 
 ```text
 http://192.168.10.203:5500/?env=staging
@@ -243,13 +238,7 @@ The frontend sends API traffic to port `8788`.
 
 ## Step 10: Merge Develop Into the Staging Branch
 
-If using a GitHub pull request:
-
-```text
-develop -> staging
-```
-
-If merging locally:
+After local staging passes:
 
 ```powershell
 git switch develop
@@ -264,62 +253,60 @@ git push origin staging
 
 Do not merge directly into `main`.
 
-## Step 11: Deploy to Remote Staging
+## Step 11: Test the Same Change in Local Production Simulation
 
-Before a remote staging deployment, staging resources must be configured.
-The current `wrangler.jsonc` contains staging placeholders for KV, R2, and
-Queue. Replace those placeholders only with resources created for staging.
+The local production simulation uses the `production` Wrangler environment,
+but it is still a local server.
 
 From `workerd/`:
 
 ```powershell
-npx wrangler deploy --dry-run --env staging
-npm run deploy:staging
+npm run dev:production
 ```
 
-The dry-run must show:
+It listens on:
 
 ```text
-todo-platform-staging
+http://192.168.10.203:8789
 ```
 
-The deploy command sends the staging branch source code to the remote
-`todo-platform-staging` Worker.
-
-It does not deploy to production.
-
-## Step 12: Test Remote Staging
-
-Use the staging Worker URL shown by Wrangler or the staging custom domain.
-
-Example:
+Test it:
 
 ```powershell
-Invoke-RestMethod -Uri "https://todo-platform-staging.<subdomain>.workers.dev/api/health"
+Invoke-RestMethod -Uri "http://192.168.10.203:8789/api/health"
 ```
 
-Verify:
+Expected response:
 
-- The response contains `"environment": "staging"`.
-- Registration and login work.
-- Todo create, update, delete, and reload work.
-- WebSocket updates work.
-- No production data appears.
-- The staging Worker has staging KV, R2, and Queue resources.
+```json
+{
+  "success": true,
+  "message": "API is healthy",
+  "environment": "production"
+}
+```
 
-If anything fails, fix it on a new feature branch and repeat the flow.
-
-## Step 13: Merge Staging Into Main
-
-Only do this after staging tests pass.
-
-If using a GitHub pull request:
+The important result is:
 
 ```text
-staging -> main
+"environment": "production"
 ```
 
-If merging locally:
+This verifies the source with the production Wrangler environment and separate
+local production state.
+
+For a frontend test:
+
+```text
+http://192.168.10.203:5500/?env=production
+```
+
+The frontend sends API traffic to port `8789`.
+
+## Step 12: Merge Staging Into Main
+
+Only merge staging into `main` after local staging and local production
+simulation checks pass.
 
 ```powershell
 git switch staging
@@ -332,82 +319,71 @@ git merge --no-ff staging
 git push origin main
 ```
 
-The `main` branch is the production branch.
+Now `main` contains the approved source code.
 
-## Step 14: Dry-Run Production
+The branch update is not a Cloudflare deployment.
+
+## Step 13: Test Main with the Local Production Simulation
+
+After switching to `main`, run the production simulation again:
+
+```powershell
+git switch main
+cd workerd
+npm run dev:production
+```
+
+Test:
+
+```powershell
+Invoke-RestMethod -Uri "http://192.168.10.203:8789/api/health"
+```
+
+Confirm:
+
+```text
+"environment": "production"
+```
+
+This is the final local check before a future real deployment.
+
+## Step 14: Run the Full Local Checks
 
 From `workerd/`:
 
 ```powershell
-npx wrangler deploy --dry-run --env production
+npm run typecheck
+npm run lint
+npm run test
 ```
 
-Check that the dry-run shows:
-
-```text
-todo-platform-production
-```
-
-Also verify:
-
-- Production KV ID
-- Production R2 bucket
-- Production Queue
-- Production frontend CORS origin
-- Current Git branch is `main`
-
-Do not continue if any target is uncertain.
-
-## Step 15: Deploy Production
-
-Production deployment requires an intentional command:
+For the frontend:
 
 ```powershell
-npm run deploy:production
+cd frontend
+npm run dev
 ```
 
-This deploys the source currently on `main` to:
+Test all three frontend URLs:
 
 ```text
-todo-platform-production
+http://192.168.10.203:5500
+http://192.168.10.203:5500/?env=staging
+http://192.168.10.203:5500/?env=production
 ```
 
-It does not deploy `develop` or `staging`.
+Confirm:
 
-## Step 16: Verify Production
-
-Use the production Worker URL or custom domain:
-
-```powershell
-Invoke-RestMethod -Uri "https://todo-platform-production.<subdomain>.workers.dev/api/health"
-```
-
-Expected:
-
-```json
-{
-  "success": true,
-  "message": "API is healthy",
-  "environment": "production"
-}
-```
-
-Perform a small real-user smoke test:
-
-- Login
-- Create one Todo
-- Update it
-- Delete it
-- Confirm WebSocket update
-- Confirm the production frontend loads
-
-Do not test destructive behavior using real production user data.
+- Development uses port 8787.
+- Staging uses port 8788.
+- Production simulation uses port 8789.
+- The API response environment matches the selected local environment.
 
 ## What If a Database Migration Is Needed?
 
-The health example does not require a migration.
+The health example does not need a migration.
 
-If the change modifies a Drizzle schema:
+If your change modifies a Drizzle schema:
 
 ```powershell
 npm run drizzle:generate:todos
@@ -421,82 +397,83 @@ Then:
 
 1. Review the generated SQL.
 2. Commit the migration files.
-3. Deploy staging.
-4. Test the migrated staging database.
-5. Merge to `main`.
-6. Deploy production.
+3. Test development.
+4. Test staging.
+5. Test production simulation.
+6. Merge the approved source into `main`.
 
-Never copy production database data into staging or development.
+Do not copy production database data into development or staging.
 
-## Local Staging vs Remote Staging
+## Local Environment Differences
 
-There are two different meanings of "staging":
+The three local commands use separate persisted state:
 
-| Type | Command | Deployment |
-| --- | --- | --- |
-| Local staging simulation | `npm run dev:staging` | No |
-| Remote staging deployment | `npm run deploy:staging` | Yes |
+| Command | Local state |
+| --- | --- |
+| `npm run dev` | `.wrangler/state/dev` |
+| `npm run dev:staging` | `.wrangler/state/staging` |
+| `npm run dev:production` | `.wrangler/state/production` |
 
-Use local staging for fast testing.
+The local state directories are separate.
 
-Use remote staging before production when you want to test the actual Cloudflare
-bindings and remote Worker behavior.
+The local commands do not modify remote Cloudflare resources.
 
-## Safe Release Checklist
+## Safe Local Release Checklist
 
-Before production:
+Before updating `main`:
 
 - [ ] Change is on a feature branch.
-- [ ] Local development test passed.
+- [ ] Development response is `"development"`.
 - [ ] Typecheck passed.
 - [ ] Lint passed.
 - [ ] Tests passed or no tests were available.
-- [ ] Change was merged into `develop`.
-- [ ] Local staging test passed.
-- [ ] Remote staging test passed.
-- [ ] Staging data was not copied from production.
+- [ ] Feature was merged into `develop`.
+- [ ] Staging response is `"staging"`.
+- [ ] Local staging state was separate.
+- [ ] Staging branch contains the approved change.
+- [ ] Production simulation response is `"production"`.
+- [ ] Local production state was separate.
 - [ ] `staging` was merged into `main`.
-- [ ] Production dry-run was reviewed.
-- [ ] Production resources were verified.
-- [ ] Release approval was received.
+- [ ] `main` was tested with the production simulation.
 
-## Rollback
+## What About Real Cloudflare Deployment?
 
-Do not use `git reset --hard` or force-push.
+The current exercise intentionally stops before Cloudflare deployment.
 
-Revert the bad commit:
+The deploy commands exist:
 
 ```powershell
-git switch main
-git pull --ff-only origin main
-git revert <bad-commit-sha>
-git push origin main
-```
-
-Then dry-run and redeploy production:
-
-```powershell
-cd workerd
-npx wrangler deploy --dry-run --env production
+npm run deploy:staging
 npm run deploy:production
 ```
+
+But they are not used in this local-learning exercise.
+
+When you are ready to deploy later:
+
+1. Configure separate Cloudflare staging resources.
+2. Verify the production resources.
+3. Run the appropriate deploy command deliberately.
+4. Obtain release approval.
+
+Do not run a deploy command simply because you pushed to `develop`.
 
 ## The Short Version
 
 ```text
 feature branch
-  -> local development test
+  -> local development test on 8787
   -> develop
-  -> local staging test
+  -> local staging test on 8788
   -> staging branch
-  -> remote staging deploy/test
+  -> local production simulation on 8789
   -> main
-  -> production dry-run
-  -> production deploy
+  -> final local production simulation
 ```
 
-The most important rule is:
+The most important rule:
 
 ```text
-Pushing to develop never deploys production.
+All tests in this exercise run locally.
+No deploy command is required.
 ```
