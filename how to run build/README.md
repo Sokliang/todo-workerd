@@ -106,6 +106,20 @@ layout. The installed Workerd version currently stores all local service state
 in one `--data-dir`, so it cannot split Durable Objects, KV, and Queues into
 separate physical directories.
 
+The optional `enable-autostart.bat` command creates a true Windows service
+named `TodoPlatform`:
+
+- The service has startup type `Automatic`.
+- It starts Todo Platform when Windows boots.
+- Windows sends a stop request to the service before shutdown.
+- The service runs `stop.bat` so Workerd closes its storage safely.
+
+`disable-autostart.bat` stops and removes the Windows service. The command
+requests administrator permission through UAC.
+
+The startup script supports installation folders with spaces in their names,
+such as `C:\Users\Customer\Desktop\Todo Platform`.
+
 ## Start and stop the built package
 
 Start:

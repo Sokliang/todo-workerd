@@ -11,6 +11,9 @@ $newApp = Join-Path $package "app"
 $newVersionFile = Join-Path $package "version.json"
 $backupScript = Join-Path $root "backup.bat"
 $startScript = Join-Path $root "start.bat"
+$disableScript = Join-Path $root "disable-autostart.bat"
+$enableScript = Join-Path $root "enable-autostart.bat"
+$sc = Join-Path $env:SystemRoot "System32\sc.exe"
 
 foreach ($required in @($newApp, $newVersionFile)) {
     if (-not (Test-Path -LiteralPath $required)) {
@@ -21,6 +24,16 @@ foreach ($required in @($newApp, $newVersionFile)) {
 & $backupScript
 if ($LASTEXITCODE -ne 0) {
     throw "Pre-update backup failed."
+}
+
+$serviceWasInstalled = $false
+$serviceQuery = & $sc query TodoPlatform 2>$null
+if ($LASTEXITCODE -eq 0) {
+    $serviceWasInstalled = $true
+    & $disableScript
+    if ($LASTEXITCODE -ne 0) {
+        throw "Unable to remove the TodoPlatform Windows service."
+    }
 }
 
 $installedVersion = (Get-Content -LiteralPath (Join-Path $root "version.json") -Raw |
@@ -74,7 +87,13 @@ foreach ($name in @(
 
 Copy-Item -LiteralPath $newVersionFile -Destination (Join-Path $root "version.json") -Force
 
-& $startScript
+if ($serviceWasInstalled) {
+    $enableScript = Join-Path $root "enable-autostart.bat"
+    & $enableScript
+} else {
+    & $startScript
+}
+
 if ($LASTEXITCODE -ne 0) {
     Write-Host "[UPDATE] New application version $newVersion did not start."
     Write-Host "[UPDATE] Previous application is at $previousDir."

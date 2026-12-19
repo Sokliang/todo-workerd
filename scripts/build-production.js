@@ -1,5 +1,6 @@
 const fs = require("fs");
 const path = require("path");
+const { execFileSync } = require("child_process");
 
 const ROOT = path.resolve(__dirname, "..");
 const WORKERD = path.join(ROOT, "workerd");
@@ -54,6 +55,31 @@ async function buildFrontend() {
     minify: true,
     legalComments: "none",
   });
+}
+
+function buildServiceWrapper() {
+  const source = path.join(__dirname, "service-source");
+
+  execFileSync(
+    "dotnet",
+    [
+      "publish",
+      path.join(source, "TodoPlatformService.csproj"),
+      "--configuration",
+      "Release",
+      "--output",
+      APP,
+      "--self-contained",
+      "true",
+      "-p:PublishSingleFile=true",
+      "-p:PublishTrimmed=false",
+    ],
+    {
+      cwd: source,
+      stdio: "inherit",
+      windowsHide: true,
+    },
+  );
 }
 
 async function copyProductionFiles() {
@@ -117,7 +143,7 @@ async function copyProductionFiles() {
 
   const configSource = [
     "const apiBaseUrl = window.location.origin;",
-    "window.TODO_PLATFORM_CONFIG = {",
+    "window.CONFIG = {",
     "  API_BASE_URL: apiBaseUrl,",
     "  WS_BASE_URL: apiBaseUrl.replace(/^http/, \"ws\"),",
     "};",
@@ -187,6 +213,7 @@ async function main() {
 
   await bundleWorker();
   await buildFrontend();
+  buildServiceWrapper();
   await copyProductionFiles();
   writeInstallationFiles();
 

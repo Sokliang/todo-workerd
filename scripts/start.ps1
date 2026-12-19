@@ -60,19 +60,15 @@ $port = if ($env:TODO_PLATFORM_PORT) { $env:TODO_PLATFORM_PORT } else { "8787" }
 
 New-Item -ItemType Directory -Force -Path $dataDir, $logDir | Out-Null
 
-$arguments = @(
-    "serve",
+$argumentList = 'serve "{0}" --experimental --data-dir "{1}" --socket-addr "http={2}:{3}"' -f `
     $config,
-    "--experimental",
-    "--data-dir",
     $dataDir,
-    "--socket-addr",
-    "http=$hostName`:$port"
-)
+    $hostName,
+    $port
 
 $process = Start-Process `
     -FilePath $runtime `
-    -ArgumentList $arguments `
+    -ArgumentList $argumentList `
     -WorkingDirectory $root `
     -WindowStyle Hidden `
     -RedirectStandardOutput (Join-Path $logDir "workerd.log") `

@@ -2,6 +2,7 @@ $ErrorActionPreference = "Stop"
 
 $root = Resolve-Path (Join-Path $PSScriptRoot "..\..")
 $stopScript = Join-Path $root "stop.bat"
+$sc = Join-Path $env:SystemRoot "System32\sc.exe"
 $backupRoot = Join-Path $root "backups"
 $timestamp = Get-Date -Format "yyyyMMddTHHmmss"
 $backupDir = Join-Path $backupRoot $timestamp
@@ -13,9 +14,25 @@ while (Test-Path -LiteralPath $backupDir) {
     $suffix++
 }
 
-& $stopScript
-if ($LASTEXITCODE -ne 0) {
-    throw "Todo Platform could not be stopped safely."
+$serviceState = & $sc query TodoPlatform 2>$null
+if ($LASTEXITCODE -eq 0) {
+    if ($serviceState -match "STATE\s+: 4") {
+        $arguments = '-NoProfile -ExecutionPolicy Bypass -Command "sc.exe stop TodoPlatform"'
+        $process = Start-Process `
+            -FilePath "powershell.exe" `
+            -ArgumentList $arguments `
+            -Verb RunAs `
+            -PassThru `
+            -Wait
+        if ($process.ExitCode -ne 0) {
+            throw "Todo Platform Windows service could not be stopped."
+        }
+    }
+} else {
+    & $stopScript
+    if ($LASTEXITCODE -ne 0) {
+        throw "Todo Platform could not be stopped safely."
+    }
 }
 
 New-Item -ItemType Directory -Force -Path $backupDir | Out-Null
